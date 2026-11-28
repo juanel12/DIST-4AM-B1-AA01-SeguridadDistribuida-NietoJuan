@@ -1,0 +1,256 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Sistema Comercial - Auth y Seguridad</title>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 850px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        .card {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        input, select, button {
+            margin: 5px 0;
+            padding: 7px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            cursor: pointer;
+            background: #0d6efd;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+        }
+
+        pre {
+            background: #f4f4f4;
+            padding: 10px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h2>Sistema Distribuido de Autenticación y Seguridad</h2>
+
+    <div class="card">
+        <h3>Respuesta del Servidor</h3>
+        <pre id="salida">Listo para probar...</pre>
+        <button onclick="cerrarSesion()" style="background:#dc3545;">Cerrar Sesión</button>
+    </div>
+
+    <div class="card" id="box-reset" style="display:none; border-color:#0d6efd;">
+        <h3>Restablecer Contraseña (desde enlace de correo)</h3>
+        <input id="reset-token" placeholder="Token" readonly />
+        <input id="reset-pass" type="password" placeholder="Nueva contraseña" />
+        <input id="reset-confirm" type="password" placeholder="Confirmar nueva contraseña" />
+        <button onclick="restablecer()">Guardar nueva contraseña</button>
+    </div>
+
+    <div class="card">
+        <h3>1. Registro (Cliente)</h3>
+        <input id="reg-nombre" placeholder="Nombre completo" />
+        <input id="reg-correo" placeholder="Correo" />
+        <input id="reg-pass" type="password" placeholder="Contraseña" />
+        <input id="reg-confirm" type="password" placeholder="Confirmar contraseña" />
+        <button onclick="registrar()">Registrarse</button>
+    </div>
+
+    <div class="card">
+        <h3>2. Iniciar Sesión (Local o Google)</h3>
+        <input id="log-correo" placeholder="Correo" />
+        <input id="log-pass" type="password" placeholder="Contraseña" />
+        <button onclick="login()">Iniciar Sesión Local</button>
+        <hr />
+        <div id="google-btn"></div>
+    </div>
+
+    <div class="card">
+        <h3>3. Recuperar Contraseña</h3>
+        <input id="rec-correo" placeholder="Tu correo registrado" />
+        <button onclick="solicitarRecuperacion()">Enviar enlace al correo</button>
+    </div>
+
+    <div class="card">
+        <h3>4. Mi Perfil (Usuarios.Api) y Cambiar Contraseña</h3>
+        <button onclick="verPerfil()">Consultar Mi Perfil</button>
+        <input id="perf-nombre" placeholder="Nombre completo" />
+        <input id="perf-tel" placeholder="Teléfono" />
+        <input id="perf-dir" placeholder="Dirección" />
+        <input id="perf-ciudad" placeholder="Ciudad" />
+        <button onclick="editarPerfil()">Actualizar Mi Perfil</button>
+        <hr />
+        <input id="chg-actual" type="password" placeholder="Contraseña actual" />
+        <input id="chg-nueva" type="password" placeholder="Nueva contraseña" />
+        <input id="chg-confirm" type="password" placeholder="Confirmar nueva contraseña" />
+        <button onclick="cambiarPassword()">Cambiar Contraseña</button>
+    </div>
+
+    <div class="card">
+        <h3>5. Panel Administrador (Auth.Api)</h3>
+        <button onclick="listarUsuarios()">Listar Usuarios</button>
+        <input id="adm-id" type="number" placeholder="ID de usuario" />
+        <select id="adm-rol">
+            <option value="Cliente">Cliente</option>
+            <option value="Administrador">Administrador</option>
+        </select>
+        <button onclick="cambiarRol()">Cambiar Rol</button>
+        <select id="adm-estado">
+            <option value="Activa">Activa</option>
+            <option value="Deshabilitada">Deshabilitada</option>
+        </select>
+        <button onclick="cambiarEstado()">Cambiar Estado</button>
+    </div>
+
+    <script>
+        const USUARIOS_API = "https://localhost:7055";
+        let jwt = localStorage.getItem("jwt") || "";
+
+        function mostrar(data) {
+            document.getElementById("salida").textContent = JSON.stringify(data, null, 2);
+        }
+
+        function cerrarSesion() {
+            jwt = "";
+            localStorage.removeItem("jwt");
+            if (window.google && google.accounts && google.accounts.id) {
+                google.accounts.id.disableAutoSelect();
+            }
+            mostrar({ mensaje: "Sesión cerrada. Ya no hay token JWT guardado." });
+        }
+
+        async function api(url, method = "GET", body = null, usarToken = false) {
+            const headers = { "Content-Type": "application/json" };
+            if (usarToken && jwt) headers["Authorization"] = "Bearer " + jwt;
+            const res = await fetch(url, {
+                method,
+                headers,
+                body: body ? JSON.stringify(body) : null
+            });
+            const texto = await res.text();
+            let data;
+            try { data = JSON.parse(texto); } catch { data = texto; }
+            mostrar({ status: res.status, data });
+            return { ok: res.ok, status: res.status, data };
+        }
+
+        async function registrar() {
+            await api("/api/auth/register", "POST", {
+                nombreCompleto: document.getElementById("reg-nombre").value,
+                correo: document.getElementById("reg-correo").value,
+                password: document.getElementById("reg-pass").value,
+                confirmarPassword: document.getElementById("reg-confirm").value
+            });
+        }
+
+        async function login() {
+            const r = await api("/api/auth/login", "POST", {
+                correo: document.getElementById("log-correo").value,
+                password: document.getElementById("log-pass").value
+            });
+            if (r.ok && r.data.token) {
+                jwt = r.data.token;
+                localStorage.setItem("jwt", jwt);
+            }
+        }
+
+        async function solicitarRecuperacion() {
+            await api("/api/auth/forgot-password", "POST", {
+                correo: document.getElementById("rec-correo").value
+            });
+        }
+
+        async function restablecer() {
+            await api("/api/auth/reset-password", "POST", {
+                token: document.getElementById("reset-token").value,
+                nuevaPassword: document.getElementById("reset-pass").value,
+                confirmarPassword: document.getElementById("reset-confirm").value
+            });
+        }
+
+        async function verPerfil() {
+            const r = await api(`${USUARIOS_API}/api/perfiles/mi-perfil`, "GET", null, true);
+            if (r.ok && r.data) {
+                document.getElementById("perf-nombre").value = r.data.nombreCompleto || "";
+                document.getElementById("perf-tel").value = r.data.telefono || "";
+                document.getElementById("perf-dir").value = r.data.direccion || "";
+                document.getElementById("perf-ciudad").value = r.data.ciudad || "";
+            }
+        }
+
+        async function editarPerfil() {
+            await api(`${USUARIOS_API}/api/perfiles/mi-perfil`, "PUT", {
+                nombreCompleto: document.getElementById("perf-nombre").value,
+                telefono: document.getElementById("perf-tel").value,
+                direccion: document.getElementById("perf-dir").value,
+                ciudad: document.getElementById("perf-ciudad").value
+            }, true);
+        }
+
+        async function cambiarPassword() {
+            await api("/api/auth/change-password", "POST", {
+                passwordActual: document.getElementById("chg-actual").value,
+                nuevaPassword: document.getElementById("chg-nueva").value,
+                confirmarPassword: document.getElementById("chg-confirm").value
+            }, true);
+        }
+
+        async function listarUsuarios() {
+            await api("/api/admin/usuarios", "GET", null, true);
+        }
+
+        async function cambiarRol() {
+            const id = document.getElementById("adm-id").value;
+            await api(`/api/admin/usuarios/${id}/rol`, "PUT", {
+                rol: document.getElementById("adm-rol").value
+            }, true);
+        }
+
+        async function cambiarEstado() {
+            const id = document.getElementById("adm-id").value;
+            await api(`/api/admin/usuarios/${id}/estado`, "PUT", {
+                estadoCuenta: document.getElementById("adm-estado").value
+            }, true);
+        }
+
+        window.onload = async () => {
+            const params = new URLSearchParams(window.location.search);
+            const token = params.get("token");
+            if (token) {
+                document.getElementById("box-reset").style.display = "block";
+                document.getElementById("reset-token").value = token;
+            }
+
+            const res = await fetch("/api/auth/google-client-id");
+            const { clientId } = await res.json();
+            if (clientId && window.google) {
+                google.accounts.id.initialize({
+                    client_id: clientId,
+                    callback: async (response) => {
+                        const r = await api("/api/auth/google", "POST", { idToken: response.credential });
+                        if (r.ok && r.data.token) {
+                            jwt = r.data.token;
+                            localStorage.setItem("jwt", jwt);
+                        }
+                    }
+                });
+                google.accounts.id.renderButton(
+                    document.getElementById("google-btn"),
+                    { theme: "outline", size: "large" }
+                );
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.slnx.docstates
+
+# Compilación .NET (exige omitir obj y bin)
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+TestResults/
+
+# Visual Studio Code
+.vscode/
+
+# JetBrains Rider
+.idea/
+*.sln.iml
+
+# NuGet
+packages/
+*.nupkg
+*.snupkg
+
+# Archivos temporales
+*.tmp
+*.temp
+*.log
+*.bak
+*.swp
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Archivos locales / secretos
+appsettings.Local.json
+*.secrets.json
+client_secret*.json
+
+# Bases de datos locales (los scripts .sql sí se suben)
+*.mdf
+*.ldf
+*.db
+*.sqlite

@@ -1,0 +1,505 @@
+{
+  "info": {
+    "_postman_id": "068b2858-fa34-4afa-aeb9-a94db503bd5d",
+    "name": "Autonomo1AD",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "57563860",
+    "_collection_link": "https://go.postman.co/collection/57563860-068b2858-fa34-4afa-aeb9-a94db503bd5d?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Registrar Cliente válido",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"nombreCompleto\":\"Maria Lara\",\r\n    \"correo\":\"maria@lara.com\",\r\n    \"password\":\"Pass1234\",\r\n    \"confirmarPassword\":\"Pass1234\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7252/api/auth/register",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7252",
+          "path": [
+            "api",
+            "auth",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Registro duplicado o inválido",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"nombreCompleto\":\"Maria Lara\",\r\n    \"correo\":\"maria@lara.com\",\r\n    \"password\":\"Pass1234\",\r\n    \"confirmarPassword\":\"Pass1234\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7252/api/auth/register",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7252",
+          "path": [
+            "api",
+            "auth",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login local correcto",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"correo\": \"maria@lara.com\",\r\n  \"password\": \"Pass1234\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7252/api/auth/login",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7252",
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login local erróneo",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"correo\": \"maria@lara.com\",\r\n  \"password\": \"ClaveIncorrecta\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7252/api/auth/login",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7252",
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Consultar perfil sin token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7055/api/perfiles/mi-perfil",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7055",
+          "path": [
+            "api",
+            "perfiles",
+            "mi-perfil"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cliente consulta perfil ajeno o ruta admin",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"rol\": \"Administrador\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7055/api/perfiles/1",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7055",
+          "path": [
+            "api",
+            "perfiles",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login Admin",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": ""
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Admin cambia rol",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "https://localhost:7252/api/admin/usuarios/2/rol",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7252",
+          "path": [
+            "api",
+            "admin",
+            "usuarios",
+            "2",
+            "rol"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Admin cambia estado",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "https://localhost:7252/api/admin/usuarios/2/estado",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7252",
+          "path": [
+            "api",
+            "admin",
+            "usuarios",
+            "2",
+            "estado"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login real con Google",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "https://localhost:7252/api/auth/google",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7252",
+          "path": [
+            "api",
+            "auth",
+            "google"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Rechazar token Google inválido",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "https://localhost:7252/api/auth/google",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7252",
+          "path": [
+            "api",
+            "auth",
+            "google"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Recuperación por correo real",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "https://localhost:7252/api/auth/forgot-password",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7252",
+          "path": [
+            "api",
+            "auth",
+            "forgot-password"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Restablecer con token válido",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"token\": \"PEGAR_TOKEN_DEL_CORREO\",\r\n  \"nuevaPassword\": \"Pass12345\",\r\n  \"confirmarPassword\": \"Pass12345\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7252/api/auth/reset-password",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7252",
+          "path": [
+            "api",
+            "auth",
+            "reset-password"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Token vencido, alterado o reutilizado",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "https://localhost:7252/api/auth/reset-password",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7252",
+          "path": [
+            "api",
+            "auth",
+            "reset-password"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Detener Usuarios.Api y registrar",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nombreCompleto\": \"Usuario Prueba\",\r\n  \"correo\": \"prueba@ejemplo.com\",\r\n  \"password\": \"Password1234\",\r\n  \"confirmarPassword\": \"Password1234\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7252/api/auth/register",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7252",
+          "path": [
+            "api",
+            "auth",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Detener Notificaciones.Api y recuperar",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "https://localhost:7252/api/auth/forgot-password",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7252",
+          "path": [
+            "api",
+            "auth",
+            "forgot-password"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Simular latencia superior al Timeout",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nombreCompleto\": \"Usuario\",\r\n  \"correo\": \"usuario@ejemplo.com\",\r\n  \"password\": \"Password1234\",\r\n  \"confirmarPassword\": \"Password1234\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7252/api/auth/register",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7252",
+          "path": [
+            "api",
+            "auth",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Consumir Notificaciones.Api sin autorización",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "https://localhost:7140/api/notificaciones/enviar",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7140",
+          "path": [
+            "api",
+            "notificaciones",
+            "enviar"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cambiar contraseña con actual incorrecta",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"passwordActual\": \"ClaveIncorrecta\",\r\n  \"nuevaPassword\": \"NuevaPassword123\",\r\n  \"confirmarPassword\": \"NuevaPassword123\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:7252/api/auth/change-password",
+          "protocol": "https",
+          "host": [
+            "localhost"
+          ],
+          "port": "7252",
+          "path": [
+            "api",
+            "auth",
+            "change-password"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
